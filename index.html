@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>آجیل‌فروشی محمدحسینی</title>
+<style>
+:root{color-scheme:light;--bg:#eef1e6;--card:#fff;--ink:#2b2116;--line:#c9b99c;--shell:#7a4f24;--on:#fff;--gain:#2f6b2f;--loss:#a52a2a}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#1d1812;--card:#2a231b;--ink:#f3eadb;--line:#5b4c38;--shell:#d6a86c;--on:#21180d;--gain:#8fd08a;--loss:#ff9a90}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.8 Vazirmatn,Tahoma,sans-serif;padding:20px}
+main{max-width:420px;margin:auto}
+h1{color:var(--shell);font-size:28px;margin:0 0 12px}
+label{display:block;margin-top:14px}
+input[type=text]{width:100%;font:inherit;font-size:22px;padding:10px 14px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
+fieldset{border:0;padding:0;margin:18px 0 0;display:flex;gap:18px;flex-wrap:wrap}
+input:focus-visible{outline:3px solid var(--shell)}
+output{display:block;margin-top:24px;background:var(--card);border-top:6px solid var(--shell);border-radius:12px;padding:18px}
+#profit{font-size:34px;font-weight:bold;color:var(--gain)}
+#profit.loss{color:var(--loss)}
+button{font:inherit;cursor:pointer;border-radius:10px;border:2px solid var(--shell);background:var(--card);color:var(--ink);padding:6px 14px}
+#add{width:100%;margin-top:12px;background:var(--shell);color:var(--on);font-weight:bold}
+ul{list-style:none;padding:0}
+li{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:10px 0}
+#totals{font-size:21px;font-weight:bold}
+body{padding:0 16px 32px}
+header{background:linear-gradient(135deg,#4a2c12,#8a5a2b);color:#fff;margin:0 -16px 8px;padding:28px 24px 22px;border-radius:0 0 28px 28px}
+header h1{color:#fff;margin:0;font-size:32px}header p{margin:0;opacity:.85}
+input[type=text]{border-width:1px;border-radius:14px;margin-top:4px}
+output{text-align:center;border:1px solid var(--line);border-top:6px solid var(--shell);border-radius:20px}
+#profit{font-size:40px}
+#add{border-radius:14px;padding:12px;font-size:19px}
+li{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin-bottom:8px}
+li button{flex-shrink:0;font-size:14px}
+#totals{background:var(--shell);color:var(--on);border-radius:16px;padding:14px;text-align:center}
+details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin-bottom:8px}
+summary{cursor:pointer;font-weight:bold}
+nav{display:flex;gap:10px}nav button{flex:1}
+button:disabled{opacity:.4}
+#report{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:4px 16px;margin-top:10px;text-align:center}
+.day{font-weight:bold}.big{font-size:30px;font-weight:bold}
+:root{--bg:#f3f5ee;--card:#fff;--ink:#1f2a1d;--line:#cfd8c4;--shell:#3f6134;--on:#fff}
+@media(prefers-color-scheme:dark){:root{--bg:#141a12;--card:#1f281c;--ink:#eef3e8;--line:#3c4a36;--shell:#b7d28d;--on:#17200f}}
+header{background:#2f4a28;border-bottom:5px solid #d9a93f;text-align:center;border-radius:0 0 36px 36px;padding:34px 16px 24px;margin-bottom:18px}
+header h1{font-size:28px;line-height:1.6;color:#ffe3a1}
+h2{font-size:19px;color:var(--shell);margin:30px 0 10px;border-bottom:2px solid var(--line)}
+label{font-weight:bold;font-size:15px}
+input[type=text]{border-width:2px;text-align:center}
+#add{box-shadow:0 4px 0 #d9a93f}
+</style>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#2f4a28">
+</head>
+<body>
+<main>
+<header><h1>آجیل‌فروشی محمدحسینی</h1><p id="date"></p></header>
+<label>اسم محصول<input type="text" id="name" placeholder="نام اجناس"></label>
+<label>قیمت خرید هر عدد یا کیلو (تومان)<input type="text" inputmode="decimal" id="buy" value="" placeholder="۰"></label>
+<label>قیمت فروش همان مقدار (تومان)<input type="text" inputmode="decimal" id="sell" value="" placeholder="۰"></label>
+<label><span id="qtyLabel"></span><input type="text" inputmode="decimal" id="qty" value="" placeholder="۰"></label>
+<output aria-live="polite"><div id="title"></div><div id="profit"></div><div id="detail"></div></output>
+<button id="add">ثبت این فروش</button>
+<h2>فروش‌های امروز</h2>
+<div id="totals" aria-live="polite"></div>
+<ul id="list"></ul>
+<button id="clear">پاک کردن همهٔ امروز</button>
+<h2>گزارش یک روز</h2>
+<nav><button id="prev">روز قبل</button><button id="next">روز بعد</button></nav>
+<div id="report" aria-live="polite"></div>
+<h2>روزهای قبل</h2>
+<div id="history"></div>
+<p id="warn"></p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+function num(s){
+  s=s.replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
+     .replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d))
+     .replace(/[,٬\s]/g,'').replace('٫','.');
+  return s===''?NaN:Number(s);
+}
+const fa=n=>n.toLocaleString('fa-IR',{maximumFractionDigits:2});
+function calc(){
+  
+  $('qtyLabel').textContent='چند تومان فروختی؟';
+  const b=num($('buy').value),s=num($('sell').value),q=num($('qty').value);
+  if(['buy','sell','qty'].some(k=>!$(k).value.trim())){$('title').textContent='سود';$('profit').textContent='۰ تومان';$('profit').className='';$('detail').textContent='';return}
+  if(!(b>=0&&s>0&&q>=0)){$('title').textContent='هر سه عدد را وارد کن. قیمت فروش باید بیشتر از صفر باشد.';$('profit').textContent=$('detail').textContent='';return}
+  const count=q/s, sales=count*s, cost=count*b, p=sales-cost;
+  $('title').textContent=p<0?'ضرر':'سود';
+  $('profit').textContent=fa(Math.abs(p))+' تومان';
+  $('profit').className=p<0?'loss':'';
+  $('detail').textContent='فروش '+fa(sales)+' تومان، پول خرید '+fa(cost)+' تومان';
+}
+const KEY='walnut-v1';
+let data={items:[],form:{}};
+try{data=Object.assign(data,JSON.parse(localStorage.getItem(KEY)))}catch(e){}
+function save(){
+  data.form={name:$('name').value,buy:$('buy').value,sell:$('sell').value,qty:$('qty').value};
+  try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){$('warn').textContent='این مرورگر اجازهٔ ذخیره نمی‌دهد.'}
+}
+const today=()=>new Date().toLocaleDateString('en-CA');
+function group(el){
+  const v=el.value.trim(); if(!v)return;
+  const dot=/[.٫]$/.test(v), n=num(v);
+  if(!isNaN(n)&&!/[.٫]\d*0$/.test(v.replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d))))el.value=fa(n)+(dot?'٫':'');
+}
+const jalali=d=>{const o={};new Intl.DateTimeFormat('fa-IR-u-ca-persian',{weekday:'long',year:'numeric',month:'long',day:'numeric'}).formatToParts(d).forEach(x=>o[x.type]=x.value);return o.weekday+' '+o.day+' '+o.month+' '+o.year};
+const line=i=>(i.name||'بدون نام')+': فروش '+fa(i.sales)+' تومان، '+(i.profit<0?'ضرر ':'سود ')+fa(Math.abs(i.profit))+' تومان';
+function history(){
+  const days={};
+  data.items.filter(i=>i.day!==today()).forEach(i=>(days[i.day]=days[i.day]||[]).push(i));
+  const open=[...document.querySelectorAll('#history details[open]')].map(d=>d.dataset.day);
+  const box=$('history');box.textContent='';
+  const y=new Date();y.setDate(y.getDate()-1);
+  Object.keys(days).sort().reverse().forEach(k=>{
+    let s=0,p=0;days[k].forEach(i=>{s+=i.sales;p+=i.profit});
+    const d=document.createElement('details'),m=document.createElement('summary');
+    d.dataset.day=k;d.open=open.includes(k);
+    m.textContent=(k===y.toLocaleDateString('en-CA')?'دیروز، ':'')+jalali(new Date(k+'T12:00'))+' — فروش '+fa(s)+' تومان، '+(p<0?'ضرر ':'سود ')+fa(Math.abs(p))+' تومان';
+    d.append(m);
+    days[k].forEach(i=>{const r=document.createElement('p');r.textContent=line(i);d.append(r)});
+    box.append(d);
+  });
+  if(!box.children.length)box.textContent='هنوز فروشی از روزهای قبل ثبت نشده است.';
+}
+let back=1;
+function report(){
+  const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-back);
+  const items=data.items.filter(i=>i.day===d.toLocaleDateString('en-CA'));
+  let s=0,p=0;items.forEach(i=>{s+=i.sales;p+=i.profit});
+  const box=$('report');box.textContent='';
+  const add=(t,c)=>{const e=document.createElement('p');e.textContent=t;if(c)e.className=c;box.append(e)};
+  add(jalali(d),'day');
+  if(items.length){
+    add((p<0?'ضرر: ':'سود: ')+fa(Math.abs(p))+' تومان','big');
+    add('فروش: '+fa(s)+' تومان');
+    items.forEach(i=>add(line(i)));
+  }else add('در این روز فروشی ثبت نشده است.');
+  $('next').disabled=back===0;
+}
+$('prev').onclick=()=>{back++;report()};
+$('next').onclick=()=>{if(back>0)back--;report()};
+function render(){
+  report();
+  $('date').textContent='امروز '+jalali(new Date());
+  history();
+  const items=data.items.filter(i=>i.day===today());
+  let sales=0,profit=0;
+  $('list').textContent='';
+  items.forEach(i=>{
+    sales+=i.sales;profit+=i.profit;
+    const li=document.createElement('li'),t=document.createElement('span'),x=document.createElement('button');
+    t.textContent=(i.name||'بدون نام')+': فروش '+fa(i.sales)+' تومان، '+(i.profit<0?'ضرر ':'سود ')+fa(Math.abs(i.profit))+' تومان';
+    x.textContent='پاک کن';
+    x.onclick=()=>{data.items.splice(data.items.indexOf(i),1);save();render()};
+    li.append(t,x);$('list').append(li);
+  });
+  $('totals').textContent='جمع فروش: '+fa(sales)+' تومان — جمع '+(profit<0?'ضرر: ':'سود: ')+fa(Math.abs(profit))+' تومان';
+}
+$('add').onclick=()=>{
+  const b=num($('buy').value),s=num($('sell').value),q=num($('qty').value);
+  if(!(b>=0&&s>0&&q>0))return;
+  const name=$('name').value.trim()||'بدون نام';
+  const count=q/s;
+  data.items.push({name,day:today(),sales:count*s,profit:count*(s-b)});
+  $('qty').value='';save();render();calc();
+};
+$('clear').textContent='پاک کردن همهٔ امروز';
+let armed=false;
+$('clear').onclick=()=>{
+  if(!armed){armed=true;$('clear').textContent='مطمئنی؟ دوباره بزن';setTimeout(()=>{armed=false;$('clear').textContent='پاک کردن همهٔ امروز'},3000);return}
+  armed=false;$('clear').textContent='پاک کردن همهٔ امروز';
+  data.items=data.items.filter(i=>i.day!==today());save();render();
+};
+const f=data.form||{};
+document.addEventListener('input',e=>{if(e.target.type==='text'&&e.target.id!=='name')group(e.target);save()});
+document.addEventListener('change',save);
+document.addEventListener('visibilitychange',render);
+render();
+document.addEventListener('input',calc);
+document.addEventListener('change',calc);
+calc();
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');</script>
+</body>
+</html>
