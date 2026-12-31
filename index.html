@@ -56,8 +56,8 @@ input[type=text]{border-width:2px;text-align:center}
 <main>
 <header><h1>آجیل‌فروشی محمدحسینی</h1><p id="date"></p></header>
 <label>اسم محصول<input type="text" id="name" placeholder="نام اجناس"></label>
-<label>قیمت خرید هر عدد یا کیلو (تومان)<input type="text" inputmode="decimal" id="buy" value="" placeholder="۰"></label>
-<label>قیمت فروش همان مقدار (تومان)<input type="text" inputmode="decimal" id="sell" value="" placeholder="۰"></label>
+<label>قیمت خرید هر کیلو (تومان)<input type="text" inputmode="decimal" id="buy" value="" placeholder="۰"></label>
+<label>قیمت فروش هر کیلو (تومان)<input type="text" inputmode="decimal" id="sell" value="" placeholder="۰"></label>
 <label><span id="qtyLabel"></span><input type="text" inputmode="decimal" id="qty" value="" placeholder="۰"></label>
 <output aria-live="polite"><div id="title"></div><div id="profit"></div><div id="detail"></div></output>
 <button id="add">ثبت این فروش</button>
@@ -80,18 +80,22 @@ function num(s){
      .replace(/[,٬\s]/g,'').replace('٫','.');
   return s===''?NaN:Number(s);
 }
-const fa=n=>n.toLocaleString('fa-IR',{maximumFractionDigits:2});
+const fa=n=>n.toLocaleString('fa-IR',{maximumFractionDigits:0});
+function weight(kg){
+  const g=Math.round(kg*1000),k=Math.floor(g/1000),r=g%1000;
+  return k?fa(k)+' کیلو'+(r?' و '+fa(r)+' گرم':''):fa(r)+' گرم';
+}
 function calc(){
   
   $('qtyLabel').textContent='چند تومان فروختی؟';
   const b=num($('buy').value),s=num($('sell').value),q=num($('qty').value);
-  if(['buy','sell','qty'].some(k=>!$(k).value.trim())){$('title').textContent='سود';$('profit').textContent='۰ تومان';$('profit').className='';$('detail').textContent='';return}
-  if(!(b>=0&&s>0&&q>=0)){$('title').textContent='هر سه عدد را وارد کن. قیمت فروش باید بیشتر از صفر باشد.';$('profit').textContent=$('detail').textContent='';return}
+  if(['buy','sell','qty'].some(k=>!$(k).value.trim())){$('title').textContent='سود';$('profit').textContent='۰ تومان';$('profit').className='';$('detail').textContent='وزن: '+weight(count)+' — ';return}
+  if(!(b>=0&&s>0&&q>=0)){$('title').textContent='هر سه عدد را وارد کن. قیمت فروش باید بیشتر از صفر باشد.';$('profit').textContent=$('detail').textContent='وزن: '+weight(count)+' — ';return}
   const count=q/s, sales=count*s, cost=count*b, p=sales-cost;
   $('title').textContent=p<0?'ضرر':'سود';
   $('profit').textContent=fa(Math.abs(p))+' تومان';
   $('profit').className=p<0?'loss':'';
-  $('detail').textContent='فروش '+fa(sales)+' تومان، پول خرید '+fa(cost)+' تومان';
+  $('detail').textContent='وزن: '+weight(count)+' — فروش '+fa(sales)+' تومان، پول خرید '+fa(cost)+' تومان';
 }
 const KEY='walnut-v1';
 let data={items:[],form:{}};
@@ -104,10 +108,10 @@ const today=()=>new Date().toLocaleDateString('en-CA');
 function group(el){
   const v=el.value.trim(); if(!v)return;
   const dot=/[.٫]$/.test(v), n=num(v);
-  if(!isNaN(n)&&!/[.٫]\d*0$/.test(v.replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d))))el.value=fa(n)+(dot?'٫':'');
+  if(!isNaN(n)&&!/[.٫]\d*0$/.test(v.replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d))))el.value=n.toLocaleString('fa-IR',{maximumFractionDigits:3})+(dot?'٫':'');
 }
 const jalali=d=>{const o={};new Intl.DateTimeFormat('fa-IR-u-ca-persian',{weekday:'long',year:'numeric',month:'long',day:'numeric'}).formatToParts(d).forEach(x=>o[x.type]=x.value);return o.weekday+' '+o.day+' '+o.month+' '+o.year};
-const line=i=>(i.name||'بدون نام')+': فروش '+fa(i.sales)+' تومان، '+(i.profit<0?'ضرر ':'سود ')+fa(Math.abs(i.profit))+' تومان';
+const line=i=>(i.name||'بدون نام')+(i.kg?' ('+weight(i.kg)+')':'')+': فروش '+fa(i.sales)+' تومان، '+(i.profit<0?'ضرر ':'سود ')+fa(Math.abs(i.profit))+' تومان';
 function history(){
   const days={};
   data.items.filter(i=>i.day!==today()).forEach(i=>(days[i.day]=days[i.day]||[]).push(i));
@@ -152,7 +156,7 @@ function render(){
   items.forEach(i=>{
     sales+=i.sales;profit+=i.profit;
     const li=document.createElement('li'),t=document.createElement('span'),x=document.createElement('button');
-    t.textContent=(i.name||'بدون نام')+': فروش '+fa(i.sales)+' تومان، '+(i.profit<0?'ضرر ':'سود ')+fa(Math.abs(i.profit))+' تومان';
+    t.textContent=(i.name||'بدون نام')+(i.kg?' ('+weight(i.kg)+')':'')+': فروش '+fa(i.sales)+' تومان، '+(i.profit<0?'ضرر ':'سود ')+fa(Math.abs(i.profit))+' تومان';
     x.textContent='پاک کن';
     x.onclick=()=>{data.items.splice(data.items.indexOf(i),1);save();render()};
     li.append(t,x);$('list').append(li);
@@ -164,7 +168,7 @@ $('add').onclick=()=>{
   if(!(b>=0&&s>0&&q>0))return;
   const name=$('name').value.trim()||'بدون نام';
   const count=q/s;
-  data.items.push({name,day:today(),sales:count*s,profit:count*(s-b)});
+  data.items.push({kg:count,name,day:today(),sales:count*s,profit:count*(s-b)});
   $('qty').value='';save();render();calc();
 };
 $('clear').textContent='پاک کردن همهٔ امروز';
